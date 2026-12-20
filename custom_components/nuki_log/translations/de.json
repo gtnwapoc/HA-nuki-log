@@ -39,11 +39,13 @@
         "title": "Optionen Nuki Protokoll",
         "data": {
           "scan_interval": "Abfrageintervall",
-          "history_size": "Einträge im Attribut „entries“"
+          "history_size": "Einträge im Attribut „entries“",
+          "manage_codes": "Keypad-Codes verwalten"
         },
         "data_description": {
           "scan_interval": "Wie oft das Protokoll abgerufen wird (Sekunden). Die Nuki Web API ist ein Cloud-Dienst; mindestens 30 s.",
-          "history_size": "Anzahl Protokolleinträge, die der Sensor „Letzte Aktivität“ für Dashboards bereitstellt."
+          "history_size": "Anzahl Protokolleinträge, die der Sensor „Letzte Aktivität“ für Dashboards bereitstellt.",
+          "manage_codes": "Aktiviert die Seite „Nuki Codes“ in der Seitenleiste (nur Admins) und die Aktionen zum Anlegen, Ändern und Löschen von Keypad-Codes. Der Token braucht dafür die Berechtigung, Smartlock-Berechtigungen zu verwalten."
         }
       }
     }
@@ -173,6 +175,133 @@
             "name": "Zeitpunkt"
           }
         }
+      }
+    }
+  },
+  "services": {
+    "list_keypad_codes": {
+      "name": "Keypad-Codes auflisten",
+      "description": "Liest alle Keypad-Codes aus der Nuki Web API.",
+      "fields": {
+        "smartlock_id": {
+          "name": "Schloss",
+          "description": "Nur Codes dieses Schlosses."
+        },
+        "include_code": {
+          "name": "Codes anzeigen",
+          "description": "Klartext-Codes in die Antwort aufnehmen."
+        }
+      }
+    },
+    "create_keypad_code": {
+      "name": "Keypad-Code anlegen",
+      "description": "Legt einen Keypad-Code auf einem oder mehreren Schlössern an.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name des Codes, max. 32 Zeichen."
+        },
+        "code": {
+          "name": "Code",
+          "description": "6 Ziffern, keine 0, nicht mit 12 beginnend. Leer lassen für einen Zufallscode."
+        },
+        "smartlock_ids": {
+          "name": "Schlösser",
+          "description": "Liste von Smartlock-IDs. Leer = alle Schlösser."
+        },
+        "valid_from": {
+          "name": "Gültig ab",
+          "description": "Leer = sofort."
+        },
+        "valid_until": {
+          "name": "Gültig bis",
+          "description": "Leer = unbegrenzt."
+        },
+        "weekdays": {
+          "name": "Wochentage",
+          "description": "Leer = alle Tage."
+        },
+        "time_from": {
+          "name": "Uhrzeit von",
+          "description": "Tägliches Zeitfenster, Beginn."
+        },
+        "time_until": {
+          "name": "Uhrzeit bis",
+          "description": "Tägliches Zeitfenster, Ende."
+        }
+      }
+    },
+    "update_keypad_code": {
+      "name": "Keypad-Code ändern",
+      "description": "Ändert Name, Code, Gültigkeit oder Status eines Keypad-Codes.",
+      "fields": {
+        "code_id": {
+          "name": "Code-ID",
+          "description": "ID des Codes (aus „Keypad-Codes auflisten“)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des Codes, max. 32 Zeichen."
+        },
+        "code": {
+          "name": "Code",
+          "description": "6 Ziffern, keine 0, nicht mit 12 beginnend. Leer lassen für einen Zufallscode."
+        },
+        "enabled": {
+          "name": "Aktiv",
+          "description": "Code aktivieren oder deaktivieren."
+        },
+        "valid_from": {
+          "name": "Gültig ab",
+          "description": "Leer = sofort."
+        },
+        "valid_until": {
+          "name": "Gültig bis",
+          "description": "Leer = unbegrenzt."
+        },
+        "clear_validity": {
+          "name": "Gültigkeit entfernen",
+          "description": "Gültig ab/bis löschen (unbegrenzt gültig)."
+        },
+        "weekdays": {
+          "name": "Wochentage",
+          "description": "Leer = alle Tage."
+        },
+        "time_from": {
+          "name": "Uhrzeit von",
+          "description": "Tägliches Zeitfenster, Beginn."
+        },
+        "time_until": {
+          "name": "Uhrzeit bis",
+          "description": "Tägliches Zeitfenster, Ende."
+        },
+        "clear_times": {
+          "name": "Zeitfenster entfernen",
+          "description": "Tägliches Zeitfenster löschen (ganztägig)."
+        }
+      }
+    },
+    "delete_keypad_code": {
+      "name": "Keypad-Code löschen",
+      "description": "Löscht einen Keypad-Code.",
+      "fields": {
+        "code_id": {
+          "name": "Code-ID",
+          "description": "ID des Codes (aus „Keypad-Codes auflisten“)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "weekdays": {
+      "options": {
+        "mon": "Montag",
+        "tue": "Dienstag",
+        "wed": "Mittwoch",
+        "thu": "Donnerstag",
+        "fri": "Freitag",
+        "sat": "Samstag",
+        "sun": "Sonntag"
       }
     }
   }

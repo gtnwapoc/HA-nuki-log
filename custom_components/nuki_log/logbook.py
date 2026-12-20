@@ -8,7 +8,7 @@ from typing import Any
 from homeassistant.components.logbook import LOGBOOK_ENTRY_MESSAGE, LOGBOOK_ENTRY_NAME
 from homeassistant.core import Event, HomeAssistant, callback
 
-from .const import DOMAIN, EVENT_NUKI_LOG
+from .const import DOMAIN, EVENT_NUKI_CODE, EVENT_NUKI_LOG
 
 
 @callback
@@ -18,7 +18,7 @@ def async_describe_events(
         [str, str, Callable[[Event], dict[str, Any]]], None
     ],
 ) -> None:
-    """Beschreibt 'nuki_log_activity' als lesbaren Logbucheintrag."""
+    """Beschreibt Protokoll- und Code-Events als lesbare Logbucheinträge."""
 
     @callback
     def async_describe(event: Event) -> dict[str, Any]:
@@ -29,3 +29,4 @@ def async_describe_events(
         }
 
     async_describe_event(DOMAIN, EVENT_NUKI_LOG, async_describe)
+    async_describe_event(DOMAIN, EVENT_NUKI_CODE, async_describe)

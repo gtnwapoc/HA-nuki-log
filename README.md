@@ -5,6 +5,10 @@ Custom Integration, die das **Aktivitätsprotokoll** deiner Nuki-Geräte über d
 **welcher Benutzer** (App-Benutzer, Keypad-Code, Fob, Fingerabdruck …) den Vorgang
 ausgelöst hat.
 
+Optional verwaltet sie außerdem die **Keypad-Codes** deiner Schlösser: anlegen,
+bearbeiten, aktivieren/deaktivieren und löschen – über eine eigene Seite in der
+Seitenleiste und über HA-Aktionen.
+
 Die Nuki-Kernintegration von Home Assistant spricht lokal mit der Bridge und kennt
 den auslösenden Benutzer nicht. Diese Integration ergänzt sie und ersetzt sie nicht.
 
@@ -47,7 +51,12 @@ Benötigte Berechtigungen (Scopes):
 * Smartlocks anzeigen
 * Aktivitätsprotokoll anzeigen
 
-Weitere Rechte sind nicht nötig – die Integration liest nur.
+Für die Code-Verwaltung zusätzlich:
+
+* Smartlock-Berechtigungen verwalten (Codes anlegen, ändern, löschen)
+
+Ohne dieses Recht bleibt die Integration rein lesend; die Code-Verwaltung meldet dann
+beim Speichern „Der Nuki-Token darf keine Codes ändern“.
 
 ### Optionen
 
@@ -55,6 +64,56 @@ Weitere Rechte sind nicht nötig – die Integration liest nur.
 |---|---|---|
 | Abfrageintervall | 60 s | Wie oft das Protokoll abgerufen wird (min. 30 s) |
 | Einträge im Attribut „entries“ | 25 | Länge der Liste für Dashboards (5–50) |
+| Keypad-Codes verwalten | aus | Seite „Nuki Codes“ und Aktionen für Keypad-Codes |
+
+## Keypad-Codes verwalten
+
+Nach dem Einschalten der Option erscheint in der Seitenleiste **„Nuki Codes“**
+(nur für Administratoren sichtbar). Dort siehst du alle Keypad-Codes mit Gültigkeit,
+Wochentagen, Zeitfenster, letzter Benutzung und Status, kannst suchen und filtern und
+Codes anlegen, bearbeiten, aktivieren/deaktivieren oder löschen. Die Codes selbst sind
+verdeckt und werden erst per Klick angezeigt.
+
+Regeln für Codes (von Nuki vorgegeben): 6 Ziffern, keine 0, nicht mit 12 beginnend.
+„Zufällig“ erzeugt einen freien Code. Namen haben höchstens 32 Zeichen.
+
+Nuki führt Änderungen asynchron aus. Die Integration liest nach jeder Änderung so lange
+nach, bis sie bei Nuki sichtbar ist (bis ca. 16 Sekunden). Dauert es länger, meldet die
+Seite das; die Änderung erscheint dann beim nächsten Laden.
+
+Jede Änderung landet im **Logbuch**, mit dem HA-Benutzer, der sie gemacht hat,
+z. B. `Vereinsheim Haupteingang – Code „Gast Samstag“ angelegt (von Max)`.
+
+Klartext-Codes stehen nur auf dieser Seite und in der Antwort von
+`nuki_log.list_keypad_codes` – nie in Entitäten oder deren Attributen.
+
+### Aktionen
+
+| Aktion | Zweck |
+|---|---|
+| `nuki_log.list_keypad_codes` | Alle Codes als Antwort (optional ohne Klartext-Code) |
+| `nuki_log.create_keypad_code` | Code anlegen; ohne `code` wird ein Zufallscode erzeugt und zurückgegeben |
+| `nuki_log.update_keypad_code` | Name, Code, Aktiv, Gültigkeit, Wochentage, Zeitfenster ändern |
+| `nuki_log.delete_keypad_code` | Code löschen |
+
+Alle Aktionen sind nur für Administratoren (oder Automationen/Skripte) erlaubt.
+
+Beispiel: Gast-Code für Samstagnachmittag anlegen und per Push verschicken:
+
+```yaml
+actions:
+  - action: nuki_log.create_keypad_code
+    data:
+      name: Gast Samstag
+      valid_until: "2026-12-27 20:00:00"
+      weekdays: [sat]
+      time_from: "14:00"
+      time_until: "18:00"
+    response_variable: neu
+  - action: notify.notify
+    data:
+      message: "Gast-Code: {{ neu.code }}"
+```
 
 ## Dashboard-Beispiel
 
@@ -106,6 +165,8 @@ actions:
   mehr als 50 Vorgänge, fehlen die ältesten davon im Logbuch (nicht im Nuki-Protokoll).
 * Vorgänge während HA nicht läuft, landen nicht im Logbuch/Event, sind aber im
   Sensor-Attribut `entries` sichtbar.
+* Die Code-Verwaltung ist bisher nur gegen eine nachgebaute Nuki-API getestet. Erste
+  echte Änderungen am besten mit einem Test-Code machen.
 * Benutzernamen kommen aus der Nuki-Berechtigung (`name` im Log). Für die App heißt
   das der Name des Nuki-Kontos, für Keypad-Codes der Name des Codes.
 
@@ -113,6 +174,6 @@ actions:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements_test.txt
-.venv/bin/python -m pytest -q          # Config-Flow, Entitäten, Events, Logbuch, Reauth (Nuki-API gemockt)
+.venv/bin/python -m pytest -q          # Config-Flow, Entitäten, Events, Logbuch, Reauth, Codes (Nuki-API gemockt)
 python3 tests/check_log_entry.py       # Auswertung der Log-Einträge ohne HA
 ```

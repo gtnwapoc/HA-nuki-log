@@ -1,0 +1,105 @@
+list_keypad_codes:
+  fields:
+    smartlock_id:
+      selector:
+        number:
+          mode: box
+    include_code:
+      default: true
+      selector:
+        boolean:
+
+create_keypad_code:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    code:
+      example: "345987"
+      selector:
+        text:
+    smartlock_ids:
+      selector:
+        object:
+    valid_from:
+      selector:
+        datetime:
+    valid_until:
+      selector:
+        datetime:
+    weekdays:
+      selector:
+        select:
+          multiple: true
+          translation_key: weekdays
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    time_from:
+      selector:
+        time:
+    time_until:
+      selector:
+        time:
+
+update_keypad_code:
+  fields:
+    code_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    code:
+      selector:
+        text:
+    enabled:
+      selector:
+        boolean:
+    valid_from:
+      selector:
+        datetime:
+    valid_until:
+      selector:
+        datetime:
+    clear_validity:
+      default: false
+      selector:
+        boolean:
+    weekdays:
+      selector:
+        select:
+          multiple: true
+          translation_key: weekdays
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    time_from:
+      selector:
+        time:
+    time_until:
+      selector:
+        time:
+    clear_times:
+      default: false
+      selector:
+        boolean:
+
+delete_keypad_code:
+  fields:
+    code_id:
+      required: true
+      selector:
+        text:

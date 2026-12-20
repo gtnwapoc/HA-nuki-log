@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -28,6 +29,7 @@ from .api import NukiAuthError, NukiError, NukiWebApi
 from .const import (
     CONF_API_TOKEN,
     CONF_HISTORY_SIZE,
+    CONF_MANAGE_CODES,
     CONF_SCAN_INTERVAL,
     DEFAULT_HISTORY_SIZE,
     DEFAULT_SCAN_INTERVAL,
@@ -134,9 +136,9 @@ class NukiLogOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(
-                data={k: int(v) for k, v in user_input.items()}
-            )
+            data = {k: int(v) for k, v in user_input.items() if k != CONF_MANAGE_CODES}
+            data[CONF_MANAGE_CODES] = bool(user_input.get(CONF_MANAGE_CODES, False))
+            return self.async_create_entry(data=data)
         options = self.config_entry.options
         schema = vol.Schema(
             {
@@ -163,6 +165,10 @@ class NukiLogOptionsFlow(OptionsFlow):
                         mode=NumberSelectorMode.BOX,
                     )
                 ),
+                vol.Required(
+                    CONF_MANAGE_CODES,
+                    default=options.get(CONF_MANAGE_CODES, False),
+                ): BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

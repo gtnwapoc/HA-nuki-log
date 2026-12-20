@@ -18,7 +18,7 @@ from .entity import NukiLogEntity
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: NukiLogCoordinator = entry.runtime_data
+    coordinator: NukiLogCoordinator = entry.runtime_data.log
     history_size = int(entry.options.get(CONF_HISTORY_SIZE, DEFAULT_HISTORY_SIZE))
     entities: list[SensorEntity] = []
     for smartlock_id in coordinator.data:

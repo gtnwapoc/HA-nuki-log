@@ -15,7 +15,7 @@ from .log_entry import EVENT_TYPES
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: NukiLogCoordinator = entry.runtime_data
+    coordinator: NukiLogCoordinator = entry.runtime_data.log
     async_add_entities(
         NukiActivityEvent(coordinator, smartlock_id) for smartlock_id in coordinator.data
     )

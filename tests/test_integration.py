@@ -65,7 +65,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"scan_interval": 120, "history_size": 10}
+    assert entry.options == {"scan_interval": 120, "history_size": 10, "manage_codes": False}
 
 
 async def test_entities_and_events(hass: HomeAssistant) -> None:
@@ -98,7 +98,7 @@ async def test_entities_and_events(hass: HomeAssistant) -> None:
         hass.bus.async_listen(EVENT_NUKI_LOG, lambda e: events.append(e))
 
         get_log.return_value = NEW + LOG_1
-        await entry.runtime_data.async_refresh()
+        await entry.runtime_data.log.async_refresh()
         await hass.async_block_till_done()
 
     assert [e.data["message"] for e in events] == [

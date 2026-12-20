@@ -39,11 +39,13 @@
         "title": "Nuki Activity Log options",
         "data": {
           "scan_interval": "Update interval",
-          "history_size": "Entries in the attribute 'entries'"
+          "history_size": "Entries in the attribute 'entries'",
+          "manage_codes": "Manage keypad codes"
         },
         "data_description": {
           "scan_interval": "How often the log is fetched (seconds). The Nuki Web API is cloud based; keep it ≥ 30 s.",
-          "history_size": "Number of log entries the 'Last activity' sensor exposes for dashboards."
+          "history_size": "Number of log entries the 'Last activity' sensor exposes for dashboards.",
+          "manage_codes": "Enables the 'Nuki Codes' sidebar page (admins only) and the actions to create, update and delete keypad codes. The token needs permission to manage smart lock authorizations."
         }
       }
     }
@@ -173,6 +175,133 @@
             "name": "Time"
           }
         }
+      }
+    }
+  },
+  "services": {
+    "list_keypad_codes": {
+      "name": "List keypad codes",
+      "description": "Reads all keypad codes from the Nuki Web API.",
+      "fields": {
+        "smartlock_id": {
+          "name": "Lock",
+          "description": "Only codes of this lock."
+        },
+        "include_code": {
+          "name": "Include codes",
+          "description": "Include plain-text codes in the response."
+        }
+      }
+    },
+    "create_keypad_code": {
+      "name": "Create keypad code",
+      "description": "Creates a keypad code on one or more locks.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name of the code, max. 32 characters."
+        },
+        "code": {
+          "name": "Code",
+          "description": "6 digits, no 0, must not start with 12. Leave empty for a random code."
+        },
+        "smartlock_ids": {
+          "name": "Locks",
+          "description": "List of smart lock IDs. Empty = all locks."
+        },
+        "valid_from": {
+          "name": "Valid from",
+          "description": "Empty = immediately."
+        },
+        "valid_until": {
+          "name": "Valid until",
+          "description": "Empty = no end."
+        },
+        "weekdays": {
+          "name": "Weekdays",
+          "description": "Empty = every day."
+        },
+        "time_from": {
+          "name": "Time from",
+          "description": "Daily time window, start."
+        },
+        "time_until": {
+          "name": "Time until",
+          "description": "Daily time window, end."
+        }
+      }
+    },
+    "update_keypad_code": {
+      "name": "Update keypad code",
+      "description": "Changes name, code, validity or status of a keypad code.",
+      "fields": {
+        "code_id": {
+          "name": "Code ID",
+          "description": "ID of the code (from 'List keypad codes')."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the code, max. 32 characters."
+        },
+        "code": {
+          "name": "Code",
+          "description": "6 digits, no 0, must not start with 12. Leave empty for a random code."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Enable or disable the code."
+        },
+        "valid_from": {
+          "name": "Valid from",
+          "description": "Empty = immediately."
+        },
+        "valid_until": {
+          "name": "Valid until",
+          "description": "Empty = no end."
+        },
+        "clear_validity": {
+          "name": "Remove validity",
+          "description": "Clear valid from/until (no end)."
+        },
+        "weekdays": {
+          "name": "Weekdays",
+          "description": "Empty = every day."
+        },
+        "time_from": {
+          "name": "Time from",
+          "description": "Daily time window, start."
+        },
+        "time_until": {
+          "name": "Time until",
+          "description": "Daily time window, end."
+        },
+        "clear_times": {
+          "name": "Remove time window",
+          "description": "Clear the daily time window (all day)."
+        }
+      }
+    },
+    "delete_keypad_code": {
+      "name": "Delete keypad code",
+      "description": "Deletes a keypad code.",
+      "fields": {
+        "code_id": {
+          "name": "Code ID",
+          "description": "ID of the code (from 'List keypad codes')."
+        }
+      }
+    }
+  },
+  "selector": {
+    "weekdays": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
       }
     }
   }
