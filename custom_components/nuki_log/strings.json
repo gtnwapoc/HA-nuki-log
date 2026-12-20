@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuki Activity Log",
+        "description": "Reads the activity log of your Nuki devices via the Nuki Web API, including which user triggered each action.",
+        "data": {
+          "api_token": "Nuki Web API token"
+        },
+        "data_description": {
+          "api_token": "Create the token at web.nuki.io → Menu → API → API token. It needs the permission to view the activity log (\"View activity log\")."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuki Activity Log",
+        "description": "The Nuki API token is no longer valid. Enter a new token.",
+        "data": {
+          "api_token": "Nuki Web API token"
+        },
+        "data_description": {
+          "api_token": "Create the token at web.nuki.io → Menu → API → API token. It needs the permission to view the activity log (\"View activity log\")."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Token invalid or missing permissions (needs: view smart locks and activity log).",
+      "cannot_connect": "Cannot reach the Nuki Web API.",
+      "no_devices": "No Nuki devices found for this token.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Nuki account is already configured.",
+      "reauth_successful": "Token updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nuki Activity Log options",
+        "data": {
+          "scan_interval": "Update interval",
+          "history_size": "Entries in the attribute 'entries'"
+        },
+        "data_description": {
+          "scan_interval": "How often the log is fetched (seconds). The Nuki Web API is cloud based; keep it ≥ 30 s.",
+          "history_size": "Number of log entries the 'Last activity' sensor exposes for dashboards."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_activity": {
+        "name": "Last activity",
+        "state_attributes": {
+          "user": {
+            "name": "User"
+          },
+          "action_label": {
+            "name": "Action"
+          },
+          "trigger": {
+            "name": "Trigger"
+          },
+          "source": {
+            "name": "Source"
+          },
+          "result": {
+            "name": "Result"
+          },
+          "success": {
+            "name": "Success"
+          },
+          "auth_id": {
+            "name": "Authorization ID"
+          },
+          "timestamp": {
+            "name": "Time"
+          },
+          "entries": {
+            "name": "Entries"
+          }
+        }
+      },
+      "last_user": {
+        "name": "Last user",
+        "state_attributes": {
+          "user": {
+            "name": "User"
+          },
+          "action_label": {
+            "name": "Action"
+          },
+          "trigger": {
+            "name": "Trigger"
+          },
+          "source": {
+            "name": "Source"
+          },
+          "result": {
+            "name": "Result"
+          },
+          "success": {
+            "name": "Success"
+          },
+          "auth_id": {
+            "name": "Authorization ID"
+          },
+          "timestamp": {
+            "name": "Time"
+          }
+        }
+      },
+      "last_activity_time": {
+        "name": "Last activity time"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activity",
+        "state_attributes": {
+          "event_type": {
+            "name": "Action",
+            "state": {
+              "calibration": "Calibration",
+              "continuous_mode_activated": "Continuous mode activated",
+              "continuous_mode_deactivated": "Continuous mode deactivated",
+              "door_ajar": "Warning: door ajar",
+              "door_closed": "Door closed",
+              "door_log_disabled": "Door log disabled",
+              "door_log_enabled": "Door log enabled",
+              "door_opened": "Door opened",
+              "door_sensor_jammed": "Door sensor jammed",
+              "door_status_mismatch": "Warning: door status mismatch",
+              "doorbell": "Doorbell recognized",
+              "electric_strike": "Electric strike actuated",
+              "firmware_update": "Firmware update",
+              "initialization": "Initialization",
+              "lock": "Locked",
+              "lock_n_go": "Lock 'n' Go",
+              "lock_n_go_unlatch": "Lock 'n' Go with unlatch",
+              "log_disabled": "Log disabled",
+              "log_enabled": "Log enabled",
+              "other": "Other",
+              "rto_activated": "Ring to Open activated",
+              "rto_deactivated": "Ring to Open deactivated",
+              "unlatch": "Unlatched",
+              "unlock": "Unlocked"
+            }
+          },
+          "user": {
+            "name": "User"
+          },
+          "action_label": {
+            "name": "Action"
+          },
+          "trigger": {
+            "name": "Trigger"
+          },
+          "source": {
+            "name": "Source"
+          },
+          "result": {
+            "name": "Result"
+          },
+          "success": {
+            "name": "Success"
+          },
+          "auth_id": {
+            "name": "Authorization ID"
+          },
+          "timestamp": {
+            "name": "Time"
+          }
+        }
+      }
+    }
+  }
+}

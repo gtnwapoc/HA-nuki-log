@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuki Protokoll",
+        "description": "Liest das Aktivitätsprotokoll deiner Nuki-Geräte über die Nuki Web API – inklusive des Benutzers, der den Vorgang ausgelöst hat.",
+        "data": {
+          "api_token": "Nuki Web API Token"
+        },
+        "data_description": {
+          "api_token": "Token unter web.nuki.io → Menü → API → API-Token erzeugen. Er braucht die Berechtigung „Aktivitätsprotokoll anzeigen“."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuki Protokoll",
+        "description": "Der Nuki API-Token ist nicht mehr gültig. Bitte einen neuen Token eingeben.",
+        "data": {
+          "api_token": "Nuki Web API Token"
+        },
+        "data_description": {
+          "api_token": "Token unter web.nuki.io → Menü → API → API-Token erzeugen. Er braucht die Berechtigung „Aktivitätsprotokoll anzeigen“."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Token ungültig oder ohne Berechtigung (benötigt: Smartlocks und Aktivitätsprotokoll anzeigen).",
+      "cannot_connect": "Nuki Web API nicht erreichbar.",
+      "no_devices": "Für diesen Token wurden keine Nuki-Geräte gefunden.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieses Nuki-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Token aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen Nuki Protokoll",
+        "data": {
+          "scan_interval": "Abfrageintervall",
+          "history_size": "Einträge im Attribut „entries“"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft das Protokoll abgerufen wird (Sekunden). Die Nuki Web API ist ein Cloud-Dienst; mindestens 30 s.",
+          "history_size": "Anzahl Protokolleinträge, die der Sensor „Letzte Aktivität“ für Dashboards bereitstellt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_activity": {
+        "name": "Letzte Aktivität",
+        "state_attributes": {
+          "user": {
+            "name": "Benutzer"
+          },
+          "action_label": {
+            "name": "Aktion"
+          },
+          "trigger": {
+            "name": "Auslöser"
+          },
+          "source": {
+            "name": "Quelle"
+          },
+          "result": {
+            "name": "Ergebnis"
+          },
+          "success": {
+            "name": "Erfolgreich"
+          },
+          "auth_id": {
+            "name": "Berechtigungs-ID"
+          },
+          "timestamp": {
+            "name": "Zeitpunkt"
+          },
+          "entries": {
+            "name": "Einträge"
+          }
+        }
+      },
+      "last_user": {
+        "name": "Letzter Benutzer",
+        "state_attributes": {
+          "user": {
+            "name": "Benutzer"
+          },
+          "action_label": {
+            "name": "Aktion"
+          },
+          "trigger": {
+            "name": "Auslöser"
+          },
+          "source": {
+            "name": "Quelle"
+          },
+          "result": {
+            "name": "Ergebnis"
+          },
+          "success": {
+            "name": "Erfolgreich"
+          },
+          "auth_id": {
+            "name": "Berechtigungs-ID"
+          },
+          "timestamp": {
+            "name": "Zeitpunkt"
+          }
+        }
+      },
+      "last_activity_time": {
+        "name": "Zeitpunkt letzte Aktivität"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Aktivität",
+        "state_attributes": {
+          "event_type": {
+            "name": "Aktion",
+            "state": {
+              "calibration": "Kalibrierung",
+              "continuous_mode_activated": "Dauermodus aktiviert",
+              "continuous_mode_deactivated": "Dauermodus deaktiviert",
+              "door_ajar": "Warnung: Tür angelehnt",
+              "door_closed": "Tür geschlossen",
+              "door_log_disabled": "Tür-Protokoll deaktiviert",
+              "door_log_enabled": "Tür-Protokoll aktiviert",
+              "door_opened": "Tür geöffnet",
+              "door_sensor_jammed": "Türsensor blockiert",
+              "door_status_mismatch": "Warnung: Türstatus abweichend",
+              "doorbell": "Klingel erkannt",
+              "electric_strike": "Türsummer betätigt",
+              "firmware_update": "Firmware-Update",
+              "initialization": "Initialisierung",
+              "lock": "Zugesperrt",
+              "lock_n_go": "Lock 'n' Go",
+              "lock_n_go_unlatch": "Lock 'n' Go mit Öffnen",
+              "log_disabled": "Protokoll deaktiviert",
+              "log_enabled": "Protokoll aktiviert",
+              "other": "Sonstige",
+              "rto_activated": "Ring to Open aktiviert",
+              "rto_deactivated": "Ring to Open deaktiviert",
+              "unlatch": "Geöffnet (Falle gezogen)",
+              "unlock": "Aufgesperrt"
+            }
+          },
+          "user": {
+            "name": "Benutzer"
+          },
+          "action_label": {
+            "name": "Aktion"
+          },
+          "trigger": {
+            "name": "Auslöser"
+          },
+          "source": {
+            "name": "Quelle"
+          },
+          "result": {
+            "name": "Ergebnis"
+          },
+          "success": {
+            "name": "Erfolgreich"
+          },
+          "auth_id": {
+            "name": "Berechtigungs-ID"
+          },
+          "timestamp": {
+            "name": "Zeitpunkt"
+          }
+        }
+      }
+    }
+  }
+}

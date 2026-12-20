@@ -1,0 +1,15 @@
+{
+  "domain": "nuki_log",
+  "name": "Nuki Protokoll",
+  "codeowners": [
+    "@gtnwapoc"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/gtnwapoc/HA-nuki-log",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/gtnwapoc/HA-nuki-log/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
