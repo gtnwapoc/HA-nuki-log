@@ -28,8 +28,18 @@ class FakeNuki:
     async def get_smartlocks(self, *_):
         return LOCKS
 
-    async def get_log(self, *_args, **_kw):
-        return []
+    log: list = []
+    log_calls: list = []
+
+    async def get_log(self, _sid, limit=50, before_id=None, auth_id=None):
+        self.log_calls.append((before_id, auth_id))
+        items = self.log
+        if before_id:
+            idx = next(i for i, e in enumerate(items) if e["id"] == before_id)
+            items = items[idx + 1:]
+        if auth_id:
+            items = [e for e in items if e.get("authId") == auth_id]
+        return [dict(e) for e in items[:limit]]
 
     async def get_keypad_codes(self, *_):
         return [dict(a) for a in self.auths]
@@ -192,3 +202,51 @@ async def test_codes_read_denied_keeps_log_running(hass, fake):
         with pytest.raises(Exception) as err:
             await hass.services.async_call(DOMAIN, "list_keypad_codes", {}, blocking=True, return_response=True)
         assert "nicht lesen" in str(err.value)
+
+
+def _log_entry(i: int, auth: str) -> dict:
+    from datetime import datetime, timedelta, timezone
+    date = datetime(2026, 12, 20, 12, tzinfo=timezone.utc) - timedelta(minutes=i)
+    return {"id": f"l{i:03d}", "smartlockId": 111, "authId": auth, "name": "Anna" if auth == "a1" else "Bob",
+            "action": 1, "trigger": 255, "state": 0 if i % 7 else 224, "source": 1,
+            "date": date.strftime("%Y-%m-%dT%H:%M:%S.000Z")}
+
+
+async def test_websocket_log(hass, fake, hass_ws_client):
+    fake.log = [_log_entry(i, "a1" if i % 2 else "b2") for i in range(70)]
+    fake.log_calls = []
+    entry = MockConfigEntry(domain=DOMAIN, data={"api_token": "tok"}, options={"manage_codes": True})
+    entry.add_to_hass(hass)
+    with patch(f"{API}.get_smartlocks", fake.get_smartlocks), patch(f"{API}.get_log", fake.get_log), \
+         patch(f"{API}.get_keypad_codes", fake.get_keypad_codes):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        client = await hass_ws_client(hass)
+        calls_before = len(fake.log_calls)
+
+        # Ohne Filter: aus dem Cache des Coordinators, kein neuer API-Aufruf
+        await client.send_json_auto_id({"type": "nuki_log/log/list"})
+        res = (await client.receive_json())["result"]
+        assert len(fake.log_calls) == calls_before
+        assert len(res["entries"]) == 50 and res["more"] == {"111": True}
+        first = res["entries"][0]
+        assert first["id"] == "l000" and first["lock_name"] and first["message"]
+        assert any(not e["success"] for e in res["entries"])
+
+        # Ältere Einträge
+        await client.send_json_auto_id({"type": "nuki_log/log/list", "before": {"111": res["entries"][-1]["id"]}})
+        older = (await client.receive_json())["result"]
+        assert [e["id"] for e in older["entries"]][:1] == ["l050"] and len(older["entries"]) == 20
+        assert older["more"] == {"111": False}
+
+        # Nur ein Code
+        await client.send_json_auto_id({"type": "nuki_log/log/list", "auth_id": "a1"})
+        only = (await client.receive_json())["result"]
+        assert only["entries"] and all(e["auth_id"] == "a1" for e in only["entries"])
+
+
+async def test_websocket_log_admin_only(hass, setup, hass_ws_client, hass_read_only_access_token):
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "nuki_log/log/list"})
+    msg = await client.receive_json()
+    assert not msg["success"] and msg["error"]["code"] == "unauthorized"

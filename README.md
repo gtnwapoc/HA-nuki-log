@@ -84,6 +84,12 @@ Seite das; die Änderung erscheint dann beim nächsten Laden.
 Jede Änderung landet im **Logbuch**, mit dem HA-Benutzer, der sie gemacht hat,
 z. B. `Vereinsheim Haupteingang – Code „Gast Samstag“ angelegt (von Max)`.
 
+Der Tab **„Protokoll“** auf derselben Seite zeigt alle Vorgänge (Zeit, Benutzer, Aktion,
+Weg, Ergebnis) mit Suche und Filter nach Erfolg/Fehlversuch. Er aktualisiert sich bei
+neuen Vorgängen selbst; „Ältere Einträge laden“ holt weitere 50 Einträge direkt von Nuki.
+Über „Protokoll“ an einem Code oder einen Klick auf einen Benutzernamen siehst du nur die
+Vorgänge dieses Codes.
+
 Klartext-Codes stehen nur auf dieser Seite und in der Antwort von
 `nuki_log.list_keypad_codes` – nie in Entitäten oder deren Attributen.
 

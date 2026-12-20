@@ -17,7 +17,9 @@ from .helpers import (
     to_hhmm,
     translate_error,
 )
+from .const import DOMAIN, LOG_FETCH_LIMIT
 from .keypad import WEEKDAYS
+from .log_entry import NukiLogEntry
 
 _NULLABLE_STR = vol.Any(None, str)
 _WEEKDAYS = [vol.In(WEEKDAYS)]
@@ -151,8 +153,63 @@ async def ws_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     await _run(connection, msg, run())
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "nuki_log/log/list",
+        vol.Optional("smartlock_id"): int,
+        vol.Optional("auth_id"): str,
+        # Pro Schloss die ID des ältesten bereits geladenen Eintrags.
+        vol.Optional("before"): {str: str},
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Protokoll für die Seite. Ohne Filter aus dem Cache, sonst direkt von Nuki."""
+
+    async def run() -> dict[str, Any]:
+        lang = hass.config.language
+        before: dict[str, str] = msg.get("before") or {}
+        auth_id = msg.get("auth_id")
+        live = bool(before or auth_id)
+        locks: list[dict] = []
+        entries: list[dict] = []
+        more: dict[str, bool] = {}
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            log = entry.runtime_data.log
+            for sid, lock_log in (log.data or {}).items():
+                locks.append({"id": sid, "name": lock_log.name})
+                if msg.get("smartlock_id") not in (None, sid):
+                    continue
+                if before and str(sid) not in before:
+                    continue
+                if live:
+                    raw = await log.api.get_log(
+                        sid, LOG_FETCH_LIMIT, before_id=before.get(str(sid)), auth_id=auth_id
+                    )
+                    items = [NukiLogEntry.from_api(r) for r in raw]
+                    items = [e for e in items if e.id and e.id != before.get(str(sid))]
+                    more[str(sid)] = len(raw) >= LOG_FETCH_LIMIT
+                else:
+                    items = lock_log.entries
+                    more[str(sid)] = len(items) >= LOG_FETCH_LIMIT
+                for item in items:
+                    entries.append(
+                        {
+                            **item.as_dict(lang),
+                            "message": item.summary(lang),
+                            "smartlock_id": sid,
+                            "lock_name": lock_log.name,
+                        }
+                    )
+        entries.sort(key=lambda e: e["timestamp"] or "", reverse=True)
+        return {"locks": locks, "entries": entries, "more": more}
+
+    await _run(connection, msg, run())
+
+
 @callback
 def async_register_websocket(hass: HomeAssistant) -> None:
-    for handler in (ws_list, ws_generate, ws_create, ws_update, ws_delete):
+    for handler in (ws_list, ws_generate, ws_create, ws_update, ws_delete, ws_log):
         websocket_api.async_register_command(hass, handler)
 

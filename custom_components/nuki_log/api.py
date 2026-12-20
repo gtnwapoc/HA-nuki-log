@@ -98,12 +98,24 @@ class NukiWebApi:
         return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
 
     async def get_log(
-        self, smartlock_id: int, limit: int = LOG_FETCH_LIMIT
+        self,
+        smartlock_id: int,
+        limit: int = LOG_FETCH_LIMIT,
+        *,
+        before_id: str | None = None,
+        auth_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        """GET /smartlock/{id}/log – neueste Einträge zuerst."""
-        data = await self._get(
-            f"/smartlock/{smartlock_id}/log", {"limit": min(limit, LOG_FETCH_LIMIT)}
-        )
+        """GET /smartlock/{id}/log – neueste Einträge zuerst.
+
+        before_id: nur Einträge, die älter sind als dieser Eintrag.
+        auth_id: nur Einträge dieser Berechtigung.
+        """
+        params: dict[str, Any] = {"limit": min(limit, LOG_FETCH_LIMIT)}
+        if before_id:
+            params["id"] = before_id
+        if auth_id:
+            params["authId"] = auth_id
+        data = await self._get(f"/smartlock/{smartlock_id}/log", params)
         return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
 
     async def get_keypad_codes(self) -> list[dict[str, Any]]:
